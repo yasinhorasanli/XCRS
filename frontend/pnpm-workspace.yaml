@@ -2,8 +2,8 @@
 
 # Security overrides for transitive dependencies of nuxt / @nuxt/ui that still resolve to
 # vulnerable versions (Dependabot / `pnpm audit`, 2026-10-01). Each selector matches only the
-# vulnerable range and lifts it to the patched release in the same major (simple-git: the next major,
-# see below). Remove an entry once `pnpm why <package>` shows upstream ranges have moved past it.
+# vulnerable range and lifts it to the patched release in the same major (glob, minimatch and tar: the
+# next major, see below). Remove an entry once `pnpm why <package>` shows upstream ranges have moved past it.
 overrides:
   "@babel/core@<7.29.1": "^7.29.1"
   "baseline-browser-mapping@<2.11.0": "^2.11.0"
@@ -13,14 +13,23 @@ overrides:
   "esbuild@>=0.27.3 <0.28.1": "^0.28.1"
   # glob and minimatch: no fix in the majors in use (nitropack → @vercel/nft → glob 13 → minimatch 10), so the
   # next major (2026-11-05). Build-time only; the .output file list was the same with and without them.
-  "glob@>=9.0.0 <14.0.2": "^14.0.2"
-  "minimatch@>=7.0.0 <11.0.1": "^11.0.1"
+  "glob@>=9.0.0 <14.0.6": "^14.0.6"
+  "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
   "nanoid@<3.3.18": "^3.3.18"
-  "node-forge@<1.4.1": "^1.4.1"
+  "node-forge@<1.4.4": "^1.4.4"
   "postcss@<8.5.23": "^8.5.23"
   "postcss-selector-parser@>=7.1.0 <7.1.3": "^7.1.3"
-  "tar@<7.5.21": "^7.5.21"
-  "vite@>=8.0.0 <8.0.16": "^8.0.16"
+  # tar: the 7.x line has no fix for the 2026-12 advisories, so the next major (2026-12-23). Build-time only
+  # (nitropack → @vercel/nft → @mapbox/node-pre-gyp).
+  "tar@<8.0.2": "^8.0.2"
+  # vite: stay on 8.3.x; 8.4 moves to rolldown 1.5, outside nuxt 4.6's peer range (~1.2.1).
+  "vite@>=8.0.0 <8.3.7": "~8.3.7"
+  "@nuxt/schema@>=3.5.0 <4.6.4": "~4.6.4"
+  "cross-spawn@>=7.0.0 <7.1.1": "^7.1.1"
+  "semver@>=6.0.0 <6.3.2": "^6.3.2"
+  "semver@>=7.0.0 <7.8.6": "^7.8.6"
+  "terser@>=5.0.0 <5.51.3": "^5.51.3"
+  "ws@>=8.0.0 <8.23.0": "^8.23.0"
   "source-map-js@>=1.0.0 <1.2.2": "^1.2.2"
   # (simple-git and @simple-git/argv-parser overrides removed 2026-10-26: @nuxt/devtools 3.4.4, with nuxt 4.6.2,
   # no longer uses simple-git.)
