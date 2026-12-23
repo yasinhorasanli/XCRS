@@ -17,7 +17,7 @@ dependencies = [
     "langchain-core>=1.6",
     "langchain-openai>=1.6",
     "pyyaml>=6",
-    "pypdf>=6.21.4",
+    "pypdf>=7.2.0",
     "python-multipart>=0.0.32",
 ]
 
@@ -30,6 +30,12 @@ dev = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.uv]
+# orjson (via langchain-core -> langsmith) has open memory-safety advisories and no fixed release (up to 3.13.0,
+# 2026-12-23): GHSA-x24x-6cph-g679, GHSA-gxwc-9pfr-x84p, GHSA-8w9h-qcf8-jg86, GHSA-xx49-6mph-j9xm. The marker is
+# never true, so it isn't installed; langsmith falls back to the standard json module. Remove once a fix is out.
+override-dependencies = ["orjson ; python_version < '0'"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["xcrs"]

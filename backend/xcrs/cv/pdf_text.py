@@ -12,7 +12,8 @@ the end of long CVs).
 
 Some PDFs place every glyph on its own (Google Docs exports seen in the wild): pypdf then breaks the line after
 each one, and the spaces end up on lines of their own. A break between two pieces on the same baseline, the second
-just to the right of the first, is therefore dropped (keeping a space if one came between them); pypdf's order is
+just to the right of the first, is therefore dropped (keeping a space if one came between them); a piece
+further away on the baseline is another column and starts a line (pypdf 7 joins it with a space). pypdf's order is
 kept, so columns stay whole.
 
 Hidden text is a known trick for screening software; it is returned separately and never reaches the LLM. Text
@@ -146,12 +147,14 @@ def read_pdf(data: bytes, max_pages: int) -> PdfText:
             scale = math.sqrt(abs(m[0] * m[3] - m[1] * m[2]))
             x, y = m[4], m[5]
             height = (size or 0) * scale
-            same_line = bool(last) and (
-                abs(y - last["y"]) <= SAME_BASELINE * last["height"]
-                and 0 <= x - last["x"] <= MAX_ADVANCE * last["height"] * (last["chars"] + 1)
-            )
+            same_baseline = bool(last) and abs(y - last["y"]) <= SAME_BASELINE * last["height"]
+            same_line = same_baseline and 0 <= x - last["x"] <= MAX_ADVANCE * last["height"] * (last["chars"] + 1)
             space = "".join(gap)
-            visible.append((" " if " " in space else "") if same_line and "\n" in space else space)
+            if same_line and "\n" in space:
+                space = " " if " " in space else ""
+            elif same_baseline and not same_line and "\n" not in space:
+                space = "\n"  # another column: pypdf 7 gives only a space here (6 broke the line)
+            visible.append(space)
             gap.clear()
             outside = not (box[0] - 5 <= x <= box[2] + 5 and box[1] - 5 <= y <= box[3] + 5)
             beneath = next((r[4] for r in reversed(painted) if r[0] <= x <= r[2] and r[1] <= y <= r[3]), 1.0)
